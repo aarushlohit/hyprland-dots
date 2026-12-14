@@ -192,12 +192,14 @@ start_shell() {
     hyprctl reload 2>/dev/null || warn "hyprctl reload failed (are you inside a Hyprland session?)"
 
     # Exactly one instance: kill any old one first, then start with the fixed PATH.
-    pkill -x quickshell 2>/dev/null || true
+    # NOTE: match on cmdline, not comm — the nix wrapper's comm is ".quickshell-wra",
+    # so `pkill -x quickshell` matches nothing.
+    pkill -f "[q]uickshell -c ii" 2>/dev/null || true
     sleep 1
     if command -v qs >/dev/null 2>&1; then
         qsConfig=ii setsid nohup qs -c ii >/tmp/qs-ii.log 2>&1 < /dev/null &
         sleep 3
-        if pgrep -x quickshell >/dev/null; then
+        if pgrep -f "quickshell -c ii" >/dev/null; then
             ok "quickshell ii started (log: /tmp/qs-ii.log)"
         else
             warn "quickshell did not stay up — check /tmp/qs-ii.log"

@@ -1,13 +1,19 @@
 [Unit]
-Description=Quickshell Desktop Shell
+Description=Quickshell Desktop Shell (ii)
 PartOf=graphical-session.target
 After=graphical-session.target
+# Note: hypr/hyprland/execs.lua already runs `qs -c ii` at login.
+# This unit is only a fallback; the guard below prevents a second instance
+# (two quickshells fight over org.freedesktop.Notifications).
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/quickshell -c ii
-Restart=always
-RestartSec=1
+# Prefer the nix-profile qs (~0.2.1) — Debian's /usr/bin/qs 0.3.0 cannot
+# load this config. Exit quietly if neither exists or qs is already running.
+# NOTE: match on cmdline, not comm — the nix wrapper's comm is ".quickshell-wra".
+ExecStart=/bin/sh -c 'export PATH="$HOME/.nix-profile/bin:$PATH"; command -v qs >/dev/null 2>&1 || exit 0; pgrep -f "quickshell -c ii" >/dev/null && exit 0; exec qs -c ii'
+Restart=on-failure
+RestartSec=3
 Environment=QT_QUICK_CONTROLS_STYLE=Basic
 
 [Install]
