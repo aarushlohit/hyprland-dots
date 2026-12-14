@@ -1,4 +1,4 @@
-# Fedora Hyprland & Quickshell Dotfiles (End-4 / Illogical Impulse)
+#  Hyprland & Quickshell Dotfiles (End-4 / Illogical Impulse)
 
 Working dotfiles for **Hyprland 0.57+ (native Lua config)** with the **end-4 `ii` quickshell desktop shell** — bar, sidebars, overview, notification popups, screen corners, the works.
 
