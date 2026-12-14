@@ -14,7 +14,6 @@ import Quickshell.Hyprland
 Scope {
     id: overviewScope
     property bool dontAutoCancelSearch: false
-    property double superPressTimestamp: 0
 
     PanelWindow {
         id: panelWindow
@@ -81,12 +80,6 @@ Scope {
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Escape) {
                     GlobalStates.overviewOpen = false;
-                } else if (event.key === Qt.Key_Left) {
-                    if (!panelWindow.searchingText)
-                        HyprlandData.dispatch("workspace r-1");
-                } else if (event.key === Qt.Key_Right) {
-                    if (!panelWindow.searchingText)
-                        HyprlandData.dispatch("workspace r+1");
                 }
             }
 
@@ -102,9 +95,9 @@ Scope {
                 id: overviewLoader
                 anchors.horizontalCenter: parent.horizontalCenter
                 active: GlobalStates.overviewOpen && (Config?.options.overview.enable ?? true)
+                visible: (panelWindow.searchingText == "")
                 sourceComponent: OverviewWidget {
                     screen: panelWindow.screen
-                    visible: (panelWindow.searchingText == "")
                 }
             }
         }
@@ -182,13 +175,11 @@ Scope {
         description: "Toggles search on release"
 
         onPressed: {
-            overviewScope.superPressTimestamp = Date.now();
             GlobalStates.superReleaseMightTrigger = true;
         }
 
         onReleased: {
-            const elapsed = Date.now() - overviewScope.superPressTimestamp;
-            if (!GlobalStates.superReleaseMightTrigger || elapsed > 350) {
+            if (!GlobalStates.superReleaseMightTrigger) {
                 GlobalStates.superReleaseMightTrigger = true;
                 return;
             }

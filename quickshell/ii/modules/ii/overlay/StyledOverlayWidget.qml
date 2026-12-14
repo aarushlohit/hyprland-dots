@@ -75,19 +75,19 @@ AbstractOverlayWidget {
 
     // Positioning & sizing
     x: Math.round(persistentStateEntry.x) // Round or it'll be blurry
-    y: Math.max(10, Math.round(persistentStateEntry.y)) // Round or it'll be blurry
+    y: Math.round(persistentStateEntry.y) // Round or it'll be blurry
     pinned: persistentStateEntry.pinned
     clickthrough: persistentStateEntry.clickthrough
     drag {
         minimumX: 0
-        minimumY: 10
+        minimumY: 0
         maximumX: root.parent?.width - root.width
         maximumY: root.parent?.height - root.height
     }
     opacity: (GlobalStates.overlayOpen || !clickthrough) ? 1.0 : Config.options.overlay.clickthroughOpacity
 
     // Guarded states & registration funcs
-    property bool open: Persistent.states.overlay.open.includes(identifier)
+    property bool open: Persistent.states.overlay.open
     property bool actuallyPinned: pinned && open
     property bool actuallyClickable: !clickthrough && actuallyPinned && open
     onActuallyPinnedChanged: reportPinnedState();
@@ -176,14 +176,14 @@ AbstractOverlayWidget {
 
     function savePosition(xPos = root.x, yPos = root.y, width = contentContainer.implicitWidth, height = contentContainer.implicitHeight) {
         persistentStateEntry.x = Math.round(xPos);
-        persistentStateEntry.y = Math.max(90, Math.round(yPos));
+        persistentStateEntry.y = Math.round(yPos);
         persistentStateEntry.width = Math.round(width);
         persistentStateEntry.height = Math.round(height);
     }
 
     function center() {
         const targetX = (root.parent.width - contentColumn.width) / 2 - root.resizeMargin
-        const targetY = Math.max(10, (root.parent.height - contentContainer.height) / 2 - titleBar.implicitHeight + border.border.width - root.resizeMargin)
+        const targetY = (root.parent.height - contentContainer.height) / 2 - titleBar.implicitHeight + border.border.width - root.resizeMargin
         root.x = targetX
         root.y = targetY
         root.savePosition(targetX, targetY)

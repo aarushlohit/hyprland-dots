@@ -10,7 +10,6 @@ import qs.modules.common.widgets
 
 Scope {
     id: root
-    property double superPressTimestamp: 0
 
     Connections {
         target: GlobalStates
@@ -114,13 +113,11 @@ Scope {
         description: "Toggles search on release"
 
         onPressed: {
-            root.superPressTimestamp = Date.now();
             GlobalStates.superReleaseMightTrigger = true;
         }
 
         onReleased: {
-            const elapsed = Date.now() - root.superPressTimestamp;
-            if (!GlobalStates.superReleaseMightTrigger || elapsed > 350) {
+            if (!GlobalStates.superReleaseMightTrigger) {
                 GlobalStates.superReleaseMightTrigger = true;
                 return;
             }

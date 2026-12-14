@@ -23,7 +23,8 @@ Singleton {
     }
 
     property string imageSearchEngineBaseUrl: Config.options.search.imageSearch.imageSearchEngineBaseUrl
-    property string fileUploadApiEndpoint: "https://uguu.se/upload"
+    property string fileUploadApiEndpoint: "https://uguu.se/upload" // dead (NXDOMAIN); only non-Lens engines still use it
+    readonly property string lensSearchScriptPath: FileUtils.trimFileProtocol(`${Directories.scriptPath}/images/lens-search.sh`)
 
     function getCommand(x, y, width, height, screenshotPath, action, saveDir = "") {
         // Set command for action
@@ -41,27 +42,37 @@ Singleton {
             return `curl -sF files[]=@'${StringUtils.shellSingleQuoteEscape(filePath)}' ${root.fileUploadApiEndpoint} | jq -r '.files[0].url'`
         }
         const annotationCommand = `${Config.options.regionSelector.annotation.useSatty ? "satty" : "swappy"} -f -`;
-        const targetDir = (saveDir !== "") ? saveDir : (Directories.pictures.replace("file://", "") + "/Screenshots");
-        const notifyCmd = `notify-send -a 'Screenshot' 'Screenshot Captured' "Saved to $savePath and copied to clipboard" -i "$savePath" 2>/dev/null || true`;
-        const soundCmd = `canberra-gtk-play -i camera-shutter 2>/dev/null || paplay /usr/share/sounds/freedesktop/stereo/camera-shutter.oga 2>/dev/null || true`;
         switch (action) {
             case ScreenshotAction.Action.Copy:
+                if (saveDir === "") {
+                    // not saving the screenshot, just copy to clipboard
+                    return ["bash", "-c", `${cropToStdout} | wl-copy && ${cleanup}`]
+                    break;
+                }
                 return [
                     "bash", "-c",
-                    `mkdir -p '${StringUtils.shellSingleQuoteEscape(targetDir)}' && \
-                    saveFileName="Screenshot_$(date '+%Y-%m-%d_%H.%M.%S').png" && \
-                    savePath="${StringUtils.shellSingleQuoteEscape(targetDir)}/$saveFileName" && \
-                    ${cropInPlace} && \
-                    cp '${StringUtils.shellSingleQuoteEscape(screenshotPath)}' "$savePath" && \
-                    wl-copy -t image/png < "$savePath" && \
-                    (${notifyCmd} &) && \
-                    (${soundCmd} &)`
+                    `mkdir -p '${StringUtils.shellSingleQuoteEscape(saveDir)}' && \
+                    saveFileName="screenshot-$(date '+%Y-%m-%d_%H.%M.%S').png" && \
+                    savePath="${saveDir}/$saveFileName" && \
+                    ${cropToStdout} | tee >(wl-copy) > "$savePath" && \
+                    ${cleanup}`
                 ]
+
                 break;
             case ScreenshotAction.Action.Edit:
                 return ["bash", "-c", `${cropToStdout} | ${annotationCommand} && ${cleanup}`]
                 break;
             case ScreenshotAction.Action.Search:
+                if (root.imageSearchEngineBaseUrl.includes("lens.google.com")) {
+                    // uguu.se, the upload host for uploadbyurl, is gone (NXDOMAIN, 2026-12), so
+                    // Lens opened with no image. lens-search.sh has the browser post the crop to
+                    // Lens itself (a curl upload opens without the picture); no third-party host
+                    // sees the image. The crop is passed by path and deleted right after.
+                    const lensScript = StringUtils.shellSingleQuoteEscape(root.lensSearchScriptPath)
+                    return ["bash", "-c", `${cropInPlace} && bash '${lensScript}' '${StringUtils.shellSingleQuoteEscape(screenshotPath)}' `
+                        + `|| notify-send -a 'Google Lens' 'Image search failed' 'Could not prepare the screenshot for Google Lens'; `
+                        + `${cleanup}`]
+                }
                 return ["bash", "-c", `${cropInPlace} && xdg-open "${root.imageSearchEngineBaseUrl}$(${uploadAndGetUrl(screenshotPath)})" && ${cleanup}`]
                 break;
             case ScreenshotAction.Action.CharRecognition:

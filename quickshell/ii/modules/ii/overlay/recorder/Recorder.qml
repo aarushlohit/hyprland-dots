@@ -13,11 +13,6 @@ StyledOverlayWidget {
     minimumWidth: 310
     minimumHeight: 130
 
-    function triggerWithHide(action) {
-        GlobalStates.overlayOpen = false;
-        if (action) action();
-    }
-
     contentItem: OverlayBackground {
         id: contentItem
         radius: root.contentRadius
@@ -35,9 +30,8 @@ StyledOverlayWidget {
                     materialSymbol: "screenshot_region"
                     name: "Screenshot region"
                     onClicked: {
-                        root.triggerWithHide(() => {
-                            Quickshell.execDetached(["/home/aarush/.config/hypr/scripts/ScreenShot.sh", "--area"]);
-                        });
+                        GlobalStates.overlayOpen = false;
+                        Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "region", "screenshot"]);
                     }
                 }
 
@@ -45,9 +39,8 @@ StyledOverlayWidget {
                     materialSymbol: "photo_camera"
                     name: "Screenshot"
                     onClicked: {
-                        root.triggerWithHide(() => {
-                            Quickshell.execDetached(["/home/aarush/.config/hypr/scripts/ScreenShot.sh", "--now"]);
-                        });
+                        GlobalStates.overlayOpen = false;
+                        Quickshell.execDetached(["bash", "-c", "grim - | wl-copy"]);
                     }
                 }
 
@@ -55,9 +48,8 @@ StyledOverlayWidget {
                     materialSymbol: "screen_record"
                     name: "Record region"
                     onClicked: {
-                        root.triggerWithHide(() => {
-                            Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "region", "recordWithSound"]);
-                        });
+                        GlobalStates.overlayOpen = false;
+                        Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "region", "recordWithSound"]);
                     }
                 }
                 
@@ -65,9 +57,8 @@ StyledOverlayWidget {
                     materialSymbol: "capture"
                     name: "Record screen"
                     onClicked: {
-                        root.triggerWithHide(() => {
-                            Quickshell.execDetached([Directories.recordScriptPath, "--fullscreen", "--sound"]);
-                        });
+                        GlobalStates.overlayOpen = false;
+                        Quickshell.execDetached([Directories.recordScriptPath, "--fullscreen", "--sound"]);
                     }
                 }
             }

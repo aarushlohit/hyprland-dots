@@ -1,0 +1,10 @@
+# runtime / generated
+__pycache__/
+*.py[cod]
+*.qmlls.ini
+*.bak
+*.new
+*.log
+
+# editor backups
+*~

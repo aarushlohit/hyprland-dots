@@ -44,11 +44,10 @@ Item {
         onClicked: GlobalStates.overlayOpen = false
 
         OverlayTaskbar {
-            visible: GlobalStates.overlayOpen
             anchors {
                 horizontalCenter: parent.horizontalCenter
                 top: parent.top
-                topMargin: Math.max(16, Appearance.sizes.hyprlandGapsOut)
+                topMargin: 50
             }
         }
 

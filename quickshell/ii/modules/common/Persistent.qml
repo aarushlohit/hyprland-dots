@@ -84,7 +84,7 @@ Singleton {
             }
 
             property JsonObject overlay: JsonObject {
-                property list<string> open: []
+                property list<string> open: ["crosshair", "recorder", "volumeMixer", "resources"]
                 property JsonObject crosshair: JsonObject {
                     property bool pinned: false
                     property bool clickthrough: true

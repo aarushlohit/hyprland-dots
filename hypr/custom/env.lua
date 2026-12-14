@@ -1,23 +1,9 @@
--- hyprlang noerror false
--- You can put extra environment variables here
--- https://wiki.hyprland.org/Configuring/Environment-variables/
+local home_dir = os.getenv("HOME")
 
--- ######### Input method ##########
--- See https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland
---env = QT_IM_MODULE, fcitx
---env = XMODIFIERS, @im=fcitx
---env = SDL_IM_MODULE, fcitx
---env = GLFW_IM_MODULE, ibus
---env = INPUT_METHOD, fcitx
-
--- ######## Wayland #########
--- Tearing
--- env = WLR_DRM_NO_ATOMIC, 1
--- ?
--- env = WLR_NO_HARDWARE_CURSORS, 1
-
--- ######## EDITOR #########
---https://wiki.archlinux.org/title/Category:Text_editors
--- for example: vi nano nvim ...
-
---env = EDITOR, vim
+-- Nix install (dist-nix): nix profile binaries (qs, cliphist, matugen, hyprpicker, ...)
+-- must be found before the distro's own copies, e.g. /usr/bin/qs is quickshell 0.3.0
+-- which cannot load this config; the pinned nix wrapper (~0.2.1) can.
+local path_old = os.getenv("PATH") or ""
+if not path_old:find(home_dir .. "/.nix-profile/bin", 1, true) then
+    hl.env("PATH", home_dir .. "/.nix-profile/bin:" .. path_old)
+end
